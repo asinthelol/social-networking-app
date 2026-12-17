@@ -2,7 +2,10 @@
 File upload routes
 """
 
-from fastapi import APIRouter, UploadFile, File, HTTPException
+from fastapi import APIRouter, Depends, UploadFile, File, HTTPException
+
+from app.dependencies import get_current_user
+from app.models import User
 
 from app.upload_utils import save_upload_file, delete_upload_file
 
@@ -11,7 +14,8 @@ router = APIRouter()
 
 @router.post("/profile-picture")
 async def upload_profile_picture(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Upload a profile picture
@@ -34,7 +38,8 @@ async def upload_profile_picture(
 
 @router.post("/post-image")
 async def upload_post_image(
-    file: UploadFile = File(...)
+    file: UploadFile = File(...),
+    current_user: User = Depends(get_current_user)
 ):
     """
     Upload a post image
