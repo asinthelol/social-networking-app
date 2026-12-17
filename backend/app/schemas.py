@@ -20,7 +20,13 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     """Schema for creating new users"""
-    pass
+    password: str = Field(..., min_length=8, max_length=128, description="Plaintext password (hashed before storage)")
+
+
+class UserLogin(BaseModel):
+    """Schema for logging in"""
+    username: str = Field(..., description="Username")
+    password: str = Field(..., max_length=128, description="Plaintext password")
 
 
 class UserUpdate(BaseModel):
@@ -111,3 +117,28 @@ class FriendRequest(BaseModel):
     """Schema for friend requests"""
     user_id: int = Field(..., description="User ID initiating friendship")
     friend_id: int = Field(..., description="User ID to befriend")
+
+
+# Feed / Search Schemas
+class FeedResponse(BaseModel):
+    """Schema for feed responses"""
+    posts: List[PostResponse]
+    count: int
+
+
+class UserSearchResponse(BaseModel):
+    """Schema for user search results"""
+    results: List[UserResponse]
+    count: int
+
+
+class PostSearchResponse(BaseModel):
+    """Schema for post search results"""
+    results: List[PostResponse]
+    count: int
+
+
+class SearchAllResponse(BaseModel):
+    """Schema for combined search results"""
+    users: Optional[List[UserResponse]] = None
+    posts: Optional[List[PostResponse]] = None
