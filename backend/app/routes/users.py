@@ -9,7 +9,7 @@ from typing import List
 from app.database import get_db
 from app.models import User
 from app.dependencies import get_current_user
-from app.schemas import LoginResponse, UserCreate, UserLogin, UserUpdate, UserResponse, UserWithFriends
+from app.schemas import CurrentUserResponse, LoginResponse, UserCreate, UserLogin, UserUpdate, UserResponse, UserWithFriends
 from app.security import create_access_token, hash_password, verify_password, needs_rehash
 
 router = APIRouter()
@@ -42,7 +42,7 @@ def login(
     return LoginResponse(access_token=create_access_token(user.id), user=user)
 
 
-@router.get("/me", response_model=UserResponse)
+@router.get("/me", response_model=CurrentUserResponse)
 def get_me(current_user: User = Depends(get_current_user)):
     """
     Get the logged-in user
@@ -97,7 +97,7 @@ def get_user(
         )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=CurrentUserResponse)
 def create_user(
     user: UserCreate,
     db: Session = Depends(get_db)
@@ -142,7 +142,7 @@ def create_user(
         )
 
 
-@router.put("/{user_id}", response_model=UserResponse)
+@router.put("/{user_id}", response_model=CurrentUserResponse)
 def update_user(
     user_id: int,
     user_update: UserUpdate,
