@@ -1,3 +1,4 @@
+import { authFetch } from "./auth";
 import { API_BASE_URL } from "./config";
 import { UserResponse } from "./types";
 
@@ -34,7 +35,7 @@ export async function getPostComments(postId: number): Promise<CommentResponse[]
  * Create a new comment
  */
 export async function createComment(data: CreateCommentRequest): Promise<CommentResponse> {
-  const response = await fetch(`${API_BASE_URL}/comments/`, {
+  const response = await authFetch(`${API_BASE_URL}/comments/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -54,7 +55,7 @@ export async function createComment(data: CreateCommentRequest): Promise<Comment
  * Delete a comment
  */
 export async function deleteComment(commentId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/comments/${commentId}`, {
+  const response = await authFetch(`${API_BASE_URL}/comments/${commentId}`, {
     method: "DELETE",
   });
 

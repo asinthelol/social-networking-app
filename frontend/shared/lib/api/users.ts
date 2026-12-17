@@ -1,5 +1,6 @@
+import { authFetch } from "./auth";
 import { API_BASE_URL } from "./config";
-import { CreateUserRequest, UpdateUserRequest, UserResponse } from "./types";
+import { CreateUserRequest, LoginResponse, UpdateUserRequest, UserResponse } from "./types";
 
 export async function createUser(data: CreateUserRequest): Promise<UserResponse> {
   const response = await fetch(`${API_BASE_URL}/users`, {
@@ -18,7 +19,7 @@ export async function createUser(data: CreateUserRequest): Promise<UserResponse>
   return response.json();
 }
 
-export async function loginUser(username: string, password: string): Promise<UserResponse> {
+export async function loginUser(username: string, password: string): Promise<LoginResponse> {
   const response = await fetch(`${API_BASE_URL}/users/login`, {
     method: "POST",
     headers: {
@@ -63,7 +64,7 @@ export async function getUserByUsername(username: string): Promise<UserResponse 
 }
 
 export async function updateUser(userId: number, data: UpdateUserRequest): Promise<UserResponse> {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}`, {
+  const response = await authFetch(`${API_BASE_URL}/users/${userId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -80,7 +81,7 @@ export async function updateUser(userId: number, data: UpdateUserRequest): Promi
 }
 
 export async function deleteUser(userId: number, currentUserId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/users/${userId}?current_user_id=${currentUserId}`, {
+  const response = await authFetch(`${API_BASE_URL}/users/${userId}?current_user_id=${currentUserId}`, {
     method: "DELETE",
   });
 

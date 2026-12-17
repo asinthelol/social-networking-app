@@ -1,10 +1,11 @@
+import { authFetch } from "./auth";
 import { API_BASE_URL } from "./config";
 
 export async function uploadProfilePicture(file: File): Promise<{ file_url: string }> {
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await fetch(`${API_BASE_URL}/upload/profile-picture`, {
+  const response = await authFetch(`${API_BASE_URL}/upload/profile-picture`, {
     method: "POST",
     body: formData,
   });
@@ -21,7 +22,7 @@ export async function uploadPostImage(file: File): Promise<{ file_url: string }>
   const formData = new FormData();
   formData.append("file", file);
 
-  const response = await fetch(`${API_BASE_URL}/upload/post-image`, {
+  const response = await authFetch(`${API_BASE_URL}/upload/post-image`, {
     method: "POST",
     body: formData,
   });

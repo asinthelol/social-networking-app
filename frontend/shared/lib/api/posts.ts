@@ -1,3 +1,4 @@
+import { authFetch } from "./auth";
 import { API_BASE_URL } from "./config";
 import { UserResponse } from "./types";
 
@@ -68,7 +69,7 @@ export async function getUserPosts(userId: number, skip: number = 0, limit: numb
  * Create a new post
  */
 export async function createPost(data: CreatePostRequest): Promise<PostResponse> {
-  const response = await fetch(`${API_BASE_URL}/posts/`, {
+  const response = await authFetch(`${API_BASE_URL}/posts/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -88,7 +89,7 @@ export async function createPost(data: CreatePostRequest): Promise<PostResponse>
  * Update a post
  */
 export async function updatePost(postId: number, data: UpdatePostRequest): Promise<PostResponse> {
-  const response = await fetch(`${API_BASE_URL}/posts/${postId}`, {
+  const response = await authFetch(`${API_BASE_URL}/posts/${postId}`, {
     method: "PUT",
     headers: {
       "Content-Type": "application/json",
@@ -108,7 +109,7 @@ export async function updatePost(postId: number, data: UpdatePostRequest): Promi
  * Delete a post
  */
 export async function deletePost(postId: number, userId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/posts/${postId}?user_id=${userId}`, {
+  const response = await authFetch(`${API_BASE_URL}/posts/${postId}?user_id=${userId}`, {
     method: "DELETE",
   });
 

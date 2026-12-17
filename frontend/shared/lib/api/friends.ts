@@ -1,3 +1,4 @@
+import { authFetch } from "./auth";
 import { API_BASE_URL } from "./config";
 import { UserResponse } from "./types";
 
@@ -24,7 +25,7 @@ export async function getUserFriends(userId: number): Promise<UserResponse[]> {
  * Add a friend connection
  */
 export async function addFriend(userId: number, friendId: number): Promise<{ message: string }> {
-  const response = await fetch(`${API_BASE_URL}/friends/`, {
+  const response = await authFetch(`${API_BASE_URL}/friends/`, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -47,7 +48,7 @@ export async function addFriend(userId: number, friendId: number): Promise<{ mes
  * Remove a friend connection
  */
 export async function removeFriend(userId: number, friendId: number): Promise<void> {
-  const response = await fetch(`${API_BASE_URL}/friends/`, {
+  const response = await authFetch(`${API_BASE_URL}/friends/`, {
     method: "DELETE",
     headers: {
       "Content-Type": "application/json",
