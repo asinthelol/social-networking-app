@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from typing import List
 
 from app.database import get_db
+from app.dependencies import get_current_user
 from app.models import Post, User
 from app.schemas import PostCreate, PostUpdate, PostResponse, PostWithComments
 
@@ -92,22 +93,15 @@ def get_user_posts(
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=PostResponse)
 def create_post(
     post: PostCreate,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Create a new post
+    Create a new post as the logged-in user
     """
     
     try:
-        # Verify user exists
-        user = db.query(User).filter(User.id == post.user_id).first()
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"User with id {post.user_id} not found"
-            )
-        
-        db_post = Post(**post.model_dump())
+        db_post = Post(**post.model_dump(), user_id=current_user.id)
         db.add(db_post)
         db.commit()
         db.refresh(db_post)
@@ -125,10 +119,11 @@ def create_post(
 def update_post(
     post_id: int,
     post_update: PostUpdate,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Update a post
+    Update a post (own post only)
     """
     
     try:
@@ -139,6 +134,12 @@ def update_post(
                 detail=f"Post with id {post_id} not found"
             )
         
+        if db_post.user_id != current_user.id:
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to update this post"
+            )
+
         update_data = post_update.model_dump(exclude_unset=True)
         for field, value in update_data.items():
             setattr(db_post, field, value)
@@ -158,7 +159,7 @@ def update_post(
 @router.delete("/{post_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_post(
     post_id: int,
-    user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
@@ -174,14 +175,7 @@ def delete_post(
             )
         
         # Check if user is the post owner or an admin
-        user = db.query(User).filter(User.id == user_id).first()
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="User not found"
-            )
-        
-        if db_post.user_id != user_id and not user.is_admin:
+        if db_post.user_id != current_user.id and not current_user.is_admin:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to delete this post"
