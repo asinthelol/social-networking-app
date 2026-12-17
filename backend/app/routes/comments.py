@@ -13,7 +13,7 @@ from app.schemas import CommentCreate, CommentResponse
 router = APIRouter()
 
 
-@router.get("/post/{post_id}")
+@router.get("/post/{post_id}", response_model=List[CommentResponse])
 def get_post_comments(
     post_id: int,
     skip: int = 0,
@@ -43,7 +43,7 @@ def get_post_comments(
         )
 
 
-@router.get("/{comment_id}")
+@router.get("/{comment_id}", response_model=CommentResponse)
 def get_comment(
     comment_id: int,
     db: Session = Depends(get_db)
@@ -69,7 +69,7 @@ def get_comment(
         )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=CommentResponse)
 def create_comment(
     comment: CommentCreate,
     db: Session = Depends(get_db)

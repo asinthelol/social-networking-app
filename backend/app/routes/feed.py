@@ -7,11 +7,12 @@ from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models import User, Post
+from app.schemas import FeedResponse
 
 router = APIRouter()
 
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", response_model=FeedResponse)
 def get_user_feed(
     user_id: int,
     skip: int = 0,
@@ -54,7 +55,7 @@ def get_user_feed(
         )
 
 
-@router.get("/public")
+@router.get("/public", response_model=FeedResponse)
 def get_public_feed(
     skip: int = 0,
     limit: int = Query(50, ge=1, le=100),

@@ -13,7 +13,7 @@ from app.schemas import PostCreate, PostUpdate, PostResponse, PostWithComments
 router = APIRouter()
 
 
-@router.get("/")
+@router.get("/", response_model=List[PostResponse])
 def get_all_posts(
     skip: int = 0,
     limit: int = 100,
@@ -33,7 +33,7 @@ def get_all_posts(
         )
 
 
-@router.get("/{post_id}")
+@router.get("/{post_id}", response_model=PostResponse)
 def get_post(
     post_id: int,
     db: Session = Depends(get_db)
@@ -59,7 +59,7 @@ def get_post(
         )
 
 
-@router.get("/user/{user_id}")
+@router.get("/user/{user_id}", response_model=List[PostResponse])
 def get_user_posts(
     user_id: int,
     skip: int = 0,
@@ -89,7 +89,7 @@ def get_user_posts(
         )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=PostResponse)
 def create_post(
     post: PostCreate,
     db: Session = Depends(get_db)
@@ -121,7 +121,7 @@ def create_post(
         )
 
 
-@router.put("/{post_id}")
+@router.put("/{post_id}", response_model=PostResponse)
 def update_post(
     post_id: int,
     post_update: PostUpdate,

@@ -13,7 +13,7 @@ from app.schemas import UserResponse, FriendRequest
 router = APIRouter()
 
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", response_model=List[UserResponse])
 def get_user_friends(
     user_id: int,
     db: Session = Depends(get_db)
