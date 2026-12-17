@@ -42,7 +42,7 @@ jobs:
         run: python -m pytest
 
   frontend:
-    name: Frontend type check and build
+    name: Frontend lint, type check and build
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -58,6 +58,9 @@ jobs:
 
       - name: Install dependencies
         run: npm ci
+
+      - name: Lint
+        run: npm run lint
 
       - name: Type check
         run: npx tsc --noEmit
