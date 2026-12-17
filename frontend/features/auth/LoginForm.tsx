@@ -27,9 +27,9 @@ export function LoginForm() {
     const password = formData.get("password") as string;
 
     try {
-      const user = await loginUser(username, password);
+      const { access_token, user } = await loginUser(username, password);
 
-      dispatch(login({ userId: user.id, username: user.username }));
+      dispatch(login({ userId: user.id, username: user.username, token: access_token }));
       
       setTimeout(() => {
         router.push("/profile");
