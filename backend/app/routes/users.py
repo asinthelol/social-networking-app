@@ -8,19 +8,20 @@ from typing import List
 
 from app.database import get_db
 from app.models import User
-from app.schemas import UserCreate, UserLogin, UserUpdate, UserResponse, UserWithFriends
-from app.security import hash_password, verify_password, needs_rehash
+from app.dependencies import get_current_user
+from app.schemas import LoginResponse, UserCreate, UserLogin, UserUpdate, UserResponse, UserWithFriends
+from app.security import create_access_token, hash_password, verify_password, needs_rehash
 
 router = APIRouter()
 
 
-@router.post("/login", response_model=UserResponse)
+@router.post("/login", response_model=LoginResponse)
 def login(
     credentials: UserLogin,
     db: Session = Depends(get_db)
 ):
     """
-    Verify a username and password and return the user
+    Verify a username and password and return an access token plus the user
     """
 
     user = db.query(User).filter(User.username == credentials.username).first()
@@ -38,7 +39,16 @@ def login(
         db.commit()
         db.refresh(user)
 
-    return user
+    return LoginResponse(access_token=create_access_token(user.id), user=user)
+
+
+@router.get("/me", response_model=UserResponse)
+def get_me(current_user: User = Depends(get_current_user)):
+    """
+    Get the logged-in user
+    """
+
+    return current_user
 
 
 @router.get("/", response_model=List[UserResponse])
@@ -136,19 +146,21 @@ def create_user(
 def update_user(
     user_id: int,
     user_update: UserUpdate,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Update user information
+    Update user information (own account only)
     """
     
     try:
-        db_user = db.query(User).filter(User.id == user_id).first()
-        if not db_user:
+        if user_id != current_user.id:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"User with id {user_id} not found"
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to update this user"
             )
+
+        db_user = current_user
         
         update_data = user_update.model_dump(exclude_unset=True)
         
@@ -194,7 +206,7 @@ def update_user(
 @router.delete("/{user_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_user(
     user_id: int,
-    current_user_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
@@ -210,14 +222,7 @@ def delete_user(
             )
         
         # Check if user is deleting their own account or is an admin
-        current_user = db.query(User).filter(User.id == current_user_id).first()
-        if not current_user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail="Current user not found"
-            )
-        
-        if user_id != current_user_id and not current_user.is_admin:
+        if user_id != current_user.id and not current_user.is_admin:
             raise HTTPException(
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="Not authorized to delete this user"
