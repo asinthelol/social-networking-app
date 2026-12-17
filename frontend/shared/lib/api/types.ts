@@ -6,6 +6,12 @@ export interface CreateUserRequest {
   is_admin?: boolean;
 }
 
+export interface LoginResponse {
+  access_token: string;
+  token_type: string;
+  user: UserResponse;
+}
+
 export interface UpdateUserRequest {
   profile_picture?: string
   username?: string;
