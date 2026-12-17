@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session
 from typing import List
 
 from app.database import get_db
+from app.dependencies import get_current_user
 from app.models import User
 from app.schemas import UserResponse, FriendRequest
 
@@ -43,20 +44,21 @@ def get_user_friends(
 @router.post("/", status_code=status.HTTP_201_CREATED)
 def add_friend(
     friend_request: FriendRequest,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Add a friend connection between two users
+    Add a friend connection between the logged-in user and another user
     """
     
     try:
-        user = db.query(User).filter(User.id == friend_request.user_id).first()
-        if not user:
+        user = current_user
+        if friend_request.friend_id == user.id:
             raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"User with id {friend_request.user_id} not found"
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="You cannot add yourself as a friend"
             )
-        
+
         friend = db.query(User).filter(User.id == friend_request.friend_id).first()
         if not friend:
             raise HTTPException(
@@ -89,20 +91,15 @@ def add_friend(
 @router.delete("/", status_code=status.HTTP_204_NO_CONTENT)
 def remove_friend(
     friend_request: FriendRequest,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Remove a friend connection between two users
+    Remove a friend connection between the logged-in user and another user
     """
     
     try:
-        user = db.query(User).filter(User.id == friend_request.user_id).first()
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"User with id {friend_request.user_id} not found"
-            )
-        
+        user = current_user
         friend = db.query(User).filter(User.id == friend_request.friend_id).first()
         if not friend:
             raise HTTPException(
