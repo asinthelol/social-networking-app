@@ -4,6 +4,7 @@ interface AuthState {
   isLoggedIn: boolean;
   userId: number | null;
   username: string | null;
+  token: string | null;
 }
 
 // Load initial state from localStorage if available
@@ -12,7 +13,10 @@ const loadAuthState = (): AuthState => {
     try {
       const savedState = localStorage.getItem("authState");
       if (savedState) {
-        return JSON.parse(savedState);
+        const parsed = JSON.parse(savedState);
+        // Logins saved before JWT support are logged out.
+        if (parsed.token) return parsed;
+        localStorage.removeItem("authState");
       }
     } catch (error) {
       console.error("Failed to load auth state from localStorage:", error);
@@ -22,6 +26,7 @@ const loadAuthState = (): AuthState => {
     isLoggedIn: false,
     userId: null,
     username: null,
+    token: null,
   };
 };
 
@@ -31,10 +36,11 @@ const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
-    login: (state, action: PayloadAction<{ userId: number; username: string }>) => {
+    login: (state, action: PayloadAction<{ userId: number; username: string; token: string }>) => {
       state.isLoggedIn = true;
       state.userId = action.payload.userId;
       state.username = action.payload.username;
+      state.token = action.payload.token;
       
       // Save to localStorage
       if (typeof window !== "undefined") {
@@ -45,6 +51,7 @@ const authSlice = createSlice({
       state.isLoggedIn = false;
       state.userId = null;
       state.username = null;
+      state.token = null;
       
       // Clear from localStorage
       if (typeof window !== "undefined") {
