@@ -7,6 +7,7 @@ from sqlalchemy.orm import Session, joinedload
 from typing import List
 
 from app.database import get_db
+from app.dependencies import get_current_user
 from app.models import Comment, Post, User
 from app.schemas import CommentCreate, CommentResponse
 
@@ -72,21 +73,14 @@ def get_comment(
 @router.post("/", status_code=status.HTTP_201_CREATED, response_model=CommentResponse)
 def create_comment(
     comment: CommentCreate,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Create a new comment
+    Create a new comment as the logged-in user
     """
     
     try:
-        # Verify user exists
-        user = db.query(User).filter(User.id == comment.user_id).first()
-        if not user:
-            raise HTTPException(
-                status_code=status.HTTP_404_NOT_FOUND,
-                detail=f"User with id {comment.user_id} not found"
-            )
-        
         # Verify post exists
         post = db.query(Post).filter(Post.id == comment.post_id).first()
         if not post:
@@ -95,7 +89,7 @@ def create_comment(
                 detail=f"Post with id {comment.post_id} not found"
             )
         
-        db_comment = Comment(**comment.model_dump())
+        db_comment = Comment(**comment.model_dump(), user_id=current_user.id)
         db.add(db_comment)
         db.commit()
         db.refresh(db_comment)
@@ -112,10 +106,11 @@ def create_comment(
 @router.delete("/{comment_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_comment(
     comment_id: int,
+    current_user: User = Depends(get_current_user),
     db: Session = Depends(get_db)
 ):
     """
-    Delete a comment
+    Delete a comment (comment author, the post's author, or an admin)
     """
     
     try:
@@ -126,6 +121,14 @@ def delete_comment(
                 detail=f"Comment with id {comment_id} not found"
             )
         
+        is_comment_author = db_comment.user_id == current_user.id
+        is_post_author = db_comment.post.user_id == current_user.id
+        if not (is_comment_author or is_post_author or current_user.is_admin):
+            raise HTTPException(
+                status_code=status.HTTP_403_FORBIDDEN,
+                detail="Not authorized to delete this comment"
+            )
+
         db.delete(db_comment)
         db.commit()
         return None
