@@ -9,7 +9,7 @@ import { Label } from "@/shared/components/ui/label";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/shared/components/ui/card";
 import { useAppDispatch } from "@/shared/store/hooks";
 import { login } from "@/shared/store/authSlice";
-import { getUserByUsername } from "@/shared/lib/api/";
+import { loginUser } from "@/shared/lib/api/";
 
 export function LoginForm() {
   const router = useRouter();
@@ -24,15 +24,10 @@ export function LoginForm() {
 
     const formData = new FormData(e.currentTarget);
     const username = formData.get("username") as string;
+    const password = formData.get("password") as string;
 
     try {
-      const user = await getUserByUsername(username);
-      
-      if (!user) {
-        setError("User not found. Please check your username or register.");
-        setIsLoading(false);
-        return;
-      }
+      const user = await loginUser(username, password);
 
       dispatch(login({ userId: user.id, username: user.username }));
       
