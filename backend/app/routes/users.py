@@ -8,12 +8,40 @@ from typing import List
 
 from app.database import get_db
 from app.models import User
-from app.schemas import UserCreate, UserUpdate, UserResponse, UserWithFriends
+from app.schemas import UserCreate, UserLogin, UserUpdate, UserResponse, UserWithFriends
+from app.security import hash_password, verify_password, needs_rehash
 
 router = APIRouter()
 
 
-@router.get("/")
+@router.post("/login", response_model=UserResponse)
+def login(
+    credentials: UserLogin,
+    db: Session = Depends(get_db)
+):
+    """
+    Verify a username and password and return the user
+    """
+
+    user = db.query(User).filter(User.username == credentials.username).first()
+
+    # Run hash verification so res time doesn't reveal user existence
+    if not verify_password(credentials.password, user.hashed_password if user else None):
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Invalid username or password"
+        )
+
+    # Upgrade the hash if hashing parameters have changed since it was created
+    if needs_rehash(user.hashed_password):
+        user.hashed_password = hash_password(credentials.password)
+        db.commit()
+        db.refresh(user)
+
+    return user
+
+
+@router.get("/", response_model=List[UserResponse])
 def get_all_users(
     skip: int = 0,
     limit: int = 100,
@@ -33,7 +61,7 @@ def get_all_users(
         )
 
 
-@router.get("/{user_id}")
+@router.get("/{user_id}", response_model=UserResponse)
 def get_user(
     user_id: int,
     db: Session = Depends(get_db)
@@ -59,7 +87,7 @@ def get_user(
         )
 
 
-@router.post("/", status_code=status.HTTP_201_CREATED)
+@router.post("/", status_code=status.HTTP_201_CREATED, response_model=UserResponse)
 def create_user(
     user: UserCreate,
     db: Session = Depends(get_db)
@@ -87,6 +115,7 @@ def create_user(
         
         # Create user with default profile picture
         user_data = user.model_dump()
+        user_data['hashed_password'] = hash_password(user_data.pop('password'))
         user_data['profile_picture'] = "/uploads/profile_pictures/default.jpg"
         
         db_user = User(**user_data)
@@ -103,7 +132,7 @@ def create_user(
         )
 
 
-@router.put("/{user_id}")
+@router.put("/{user_id}", response_model=UserResponse)
 def update_user(
     user_id: int,
     user_update: UserUpdate,
