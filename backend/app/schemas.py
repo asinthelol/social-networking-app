@@ -15,7 +15,6 @@ class UserBase(BaseModel):
     full_name: str = Field(..., description="User's full name")
     bio: Optional[str] = Field(None, description="User biography")
     profile_picture: Optional[str] = Field(None, description="Profile picture URL")
-    is_admin: bool = Field(False, description="Whether user has admin privileges")
 
 
 class UserCreate(UserBase):
@@ -27,6 +26,13 @@ class UserLogin(BaseModel):
     """Schema for logging in"""
     username: str = Field(..., description="Username")
     password: str = Field(..., max_length=128, description="Plaintext password")
+
+
+class LoginResponse(BaseModel):
+    """Schema for a successful login"""
+    access_token: str
+    token_type: str = "bearer"
+    user: "UserResponse"
 
 
 class UserUpdate(BaseModel):
@@ -41,6 +47,7 @@ class UserUpdate(BaseModel):
 class UserResponse(UserBase):
     """Schema for user responses"""
     id: int
+    is_admin: bool = Field(False, description="Whether user has admin privileges")
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
@@ -61,8 +68,8 @@ class PostBase(BaseModel):
 
 
 class PostCreate(PostBase):
-    """Schema for creating new posts"""
-    user_id: int = Field(..., description="Author user ID")
+    """Schema for creating new posts (author is the logged-in user)"""
+    pass
 
 
 class PostUpdate(BaseModel):
@@ -89,8 +96,7 @@ class CommentBase(BaseModel):
 
 
 class CommentCreate(CommentBase):
-    """Schema for creating new comments"""
-    user_id: int = Field(..., description="Commenter user ID")
+    """Schema for creating new comments (author is the logged-in user)"""
     post_id: int = Field(..., description="Post ID being commented on")
 
 
@@ -114,8 +120,7 @@ class PostWithComments(PostResponse):
 
 # Friend Schemas
 class FriendRequest(BaseModel):
-    """Schema for friend requests"""
-    user_id: int = Field(..., description="User ID initiating friendship")
+    """Schema for friend requests (the other side is the logged-in user)"""
     friend_id: int = Field(..., description="User ID to befriend")
 
 
@@ -142,3 +147,6 @@ class SearchAllResponse(BaseModel):
     """Schema for combined search results"""
     users: Optional[List[UserResponse]] = None
     posts: Optional[List[PostResponse]] = None
+
+
+LoginResponse.model_rebuild()
