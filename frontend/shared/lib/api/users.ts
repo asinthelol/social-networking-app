@@ -1,8 +1,8 @@
 import { authFetch } from "./auth";
 import { API_BASE_URL } from "./config";
-import { CreateUserRequest, LoginResponse, UpdateUserRequest, UserResponse } from "./types";
+import { CreateUserRequest, CurrentUserResponse, LoginResponse, UpdateUserRequest, UserResponse } from "./types";
 
-export async function createUser(data: CreateUserRequest): Promise<UserResponse> {
+export async function createUser(data: CreateUserRequest): Promise<CurrentUserResponse> {
   const response = await fetch(`${API_BASE_URL}/users`, {
     method: "POST",
     headers: {
@@ -36,6 +36,20 @@ export async function loginUser(username: string, password: string): Promise<Log
   return response.json();
 }
 
+/**
+ * Get the logged-in user's own account (includes email)
+ */
+export async function getCurrentUser(): Promise<CurrentUserResponse> {
+  const response = await authFetch(`${API_BASE_URL}/users/me`);
+
+  if (!response.ok) {
+    const errorData = await response.json();
+    throw new Error(errorData.detail || "Failed to fetch account");
+  }
+
+  return response.json();
+}
+
 export async function getUser(userId: number): Promise<UserResponse> {
   const response = await fetch(`${API_BASE_URL}/users/${userId}`);
 
@@ -63,7 +77,7 @@ export async function getUserByUsername(username: string): Promise<UserResponse 
   return users.find(user => user.username.toLowerCase() === username.toLowerCase()) || null;
 }
 
-export async function updateUser(userId: number, data: UpdateUserRequest): Promise<UserResponse> {
+export async function updateUser(userId: number, data: UpdateUserRequest): Promise<CurrentUserResponse> {
   const response = await authFetch(`${API_BASE_URL}/users/${userId}`, {
     method: "PUT",
     headers: {
