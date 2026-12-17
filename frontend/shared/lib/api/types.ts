@@ -3,7 +3,6 @@ export interface CreateUserRequest {
   email: string;
   full_name: string;
   password: string;
-  is_admin?: boolean;
 }
 
 export interface LoginResponse {

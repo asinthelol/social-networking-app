@@ -35,7 +35,6 @@ export function RegisterForm() {
         email: formData.get("email") as string,
         full_name: formData.get("full-name") as string,
         password: password,
-        is_admin: formData.get("is-admin") === "on",
       });
 
       router.push("/login");
@@ -113,17 +112,6 @@ export function RegisterForm() {
               />
             </div>
             <div className="flex flex-col gap-y-3">
-              <div className="flex items-center gap-x-2">
-                <input
-                  id="is-admin"
-                  name="is-admin"
-                  type="checkbox"
-                  className="rounded border-gray-300"
-                />
-                <Label htmlFor="is-admin" className="text-sm font-normal cursor-pointer">
-                  Register as Admin
-                </Label>
-              </div>
               <div className="flex items-center gap-x-2">
                 <input
                   id="terms"
