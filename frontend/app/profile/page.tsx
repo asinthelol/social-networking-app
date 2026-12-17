@@ -4,11 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useIsClient } from "@/shared/lib/useIsClient";
 import { useRouter } from "next/navigation";
 import { useAppSelector, useAppDispatch } from "@/shared/store/hooks";
-import { UserResponse } from "@/shared/lib/api/";
+import { CurrentUserResponse } from "@/shared/lib/api/";
 import { logout } from "@/shared/store/authSlice";
 import { ProfileHeader, ProfileTabs, PostsTab, FriendsTab, AccountTab } from "@/features/profile";
 import {
-  fetchUserProfile,
+  fetchOwnProfile,
   handleProfilePictureUpload,
   handleUserUpdate,
   handleAccountDeletion,
@@ -19,7 +19,7 @@ export default function ProfilePage() {
   const dispatch = useAppDispatch();
   const { isLoggedIn, userId } = useAppSelector((state) => state.auth);
   const [activeTab, setActiveTab] = useState<"posts" | "friends" | "account">("posts");
-  const [userData, setUserData] = useState<UserResponse | null>(null);
+  const [userData, setUserData] = useState<CurrentUserResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
   const mounted = useIsClient();
@@ -34,8 +34,7 @@ export default function ProfilePage() {
   const fetchUserData = useCallback(async () => {
     if (!userId) return;
 
-    await fetchUserProfile(
-      userId,
+    await fetchOwnProfile(
       (data) => {
         setUserData(data);
         setFormData({

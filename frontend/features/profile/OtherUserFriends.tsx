@@ -41,7 +41,7 @@ export function OtherUserFriends({ friends }: OtherUserFriendsProps) {
 
               <div className="flex-1 min-w-0">
                 <h3 className="font-semibold truncate">{friend.username}</h3>
-                <p className="text-sm text-muted-foreground truncate">{friend.email}</p>
+                <p className="text-sm text-muted-foreground truncate">{friend.full_name}</p>
               </div>
             </div>
           ))}

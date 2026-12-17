@@ -4,11 +4,11 @@ import { useRef } from "react";
 import { Card } from "@/shared/components/ui/card";
 import { Button } from "@/shared/components/ui/button";
 import { LogOut } from "lucide-react";
-import { UserResponse } from "@/shared/lib/api";
+import { CurrentUserResponse } from "@/shared/lib/api";
 import { BACKEND_URL } from "@/shared/lib/api/config";
 
 interface ProfileHeaderProps {
-  userData: UserResponse | null;
+  userData: CurrentUserResponse | null;
   onProfilePictureChange: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onLogout: () => void;
 }

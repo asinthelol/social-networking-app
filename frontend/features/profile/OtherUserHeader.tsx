@@ -53,7 +53,7 @@ export function OtherUserHeader({
               </span>
             )}
           </div>
-          <p className="text-sm text-muted-foreground mb-1">{userData.email}</p>
+          <p className="text-sm text-muted-foreground mb-1">{userData.full_name}</p>
           {userData.bio && (
             <p className="text-sm text-muted-foreground mt-2">{userData.bio}</p>
           )}

@@ -1,4 +1,4 @@
-import { uploadProfilePicture, updateUser, deleteUser, getUser, UserResponse } from "@/shared/lib/api/";
+import { uploadProfilePicture, updateUser, deleteUser, getCurrentUser, CurrentUserResponse } from "@/shared/lib/api/";
 
 export async function handleProfilePictureUpload(
   file: File,
@@ -49,13 +49,12 @@ export async function handleAccountDeletion(
   }
 }
 
-export async function fetchUserProfile(
-  userId: number,
-  onSuccess: (data: UserResponse) => void,
+export async function fetchOwnProfile(
+  onSuccess: (data: CurrentUserResponse) => void,
   onError: (error: string) => void
 ) {
   try {
-    const data = await getUser(userId);
+    const data = await getCurrentUser();
     onSuccess(data);
     return data;
   } catch (err) {
