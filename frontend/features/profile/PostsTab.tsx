@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { Card } from "@/shared/components/ui/card";
 import { Loader2 } from "lucide-react";
-import { getUserPosts, deletePost, PostResponse } from "@/shared/lib/api/";
+import { getUserPosts, deletePost, PostResponse, UserResponse } from "@/shared/lib/api/";
 import { PostCard } from "./PostCard";
 import { useAppSelector } from "@/shared/store/hooks";
 
@@ -15,7 +15,7 @@ interface PostsTabProps {
 export function PostsTab({ userId, username }: PostsTabProps) {
   const currentUserId = useAppSelector((state) => state.auth.userId);
   const [posts, setPosts] = useState<PostResponse[]>([]);
-  const [currentUser, setCurrentUser] = useState<any>(null);
+  const [currentUser, setCurrentUser] = useState<UserResponse | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
   const [deletingPostId, setDeletingPostId] = useState<number | null>(null);

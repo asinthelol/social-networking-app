@@ -5,17 +5,14 @@ import { useAppSelector } from "@/shared/store/hooks";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
 import { User, Search } from "lucide-react";
-import { useState, useEffect  } from "react";
+import { useState } from "react";
+import { useIsClient } from "@/shared/lib/useIsClient";
 
 export function Navbar() {
   const router = useRouter();
   const { isLoggedIn } = useAppSelector((state) => state.auth);
   const [searchQuery, setSearchQuery] = useState("");
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const mounted = useIsClient();
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();

@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
+import { useIsClient } from "@/shared/lib/useIsClient";
 import { useRouter } from "next/navigation";
 import { useAppSelector, useAppDispatch } from "@/shared/store/hooks";
 import { UserResponse } from "@/shared/lib/api/";
@@ -21,7 +22,7 @@ export default function ProfilePage() {
   const [userData, setUserData] = useState<UserResponse | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState("");
-  const [mounted, setMounted] = useState(false);
+  const mounted = useIsClient();
 
   // Form state
   const [formData, setFormData] = useState({
@@ -30,24 +31,7 @@ export default function ProfilePage() {
     bio: "",
   });
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  useEffect(() => {
-    if (!mounted) return;
-
-    if (!isLoggedIn) {
-      router.push("/login");
-      return;
-    }
-
-    if (userId) {
-      fetchUserData();
-    }
-  }, [mounted, isLoggedIn, userId, router]);
-
-  const fetchUserData = async () => {
+  const fetchUserData = useCallback(async () => {
     if (!userId) return;
 
     await fetchUserProfile(
@@ -62,7 +46,20 @@ export default function ProfilePage() {
       },
       setError
     );
-  };
+  }, [userId]);
+
+  useEffect(() => {
+    if (!mounted) return;
+
+    if (!isLoggedIn) {
+      router.push("/login");
+      return;
+    }
+
+    if (userId) {
+      fetchUserData();
+    }
+  }, [mounted, isLoggedIn, userId, router, fetchUserData]);
 
   const handleProfilePictureChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];

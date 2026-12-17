@@ -100,7 +100,7 @@ export function UserSearch({ query }: UserSearchProps) {
             ) : users.length === 0 ? (
               <Card className="p-6">
                 <p className="text-muted-foreground text-center py-8">
-                  No users found matching "{query}".
+                  No users found matching &quot;{query}&quot;.
                 </p>
               </Card>
             ) : (
