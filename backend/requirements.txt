@@ -7,3 +7,4 @@ python-multipart
 pydantic-settings
 pymysql
 cryptography
+argon2-cffi
