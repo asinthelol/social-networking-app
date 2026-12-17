@@ -63,9 +63,21 @@ npm run dev
 
 Frontend runs on [http://localhost:3000](http://localhost:3000)
 
+### Running Tests
+
+The backend tests use a throwaway in-memory database.
+
+```bash
+cd backend
+pip install -r requirements-dev.txt
+python -m pytest
+```
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs these tests on every push to `main` and on every pull request.
+
 ## How To Use
 
-1. Register a new account (optional: check "Register as Admin" for admin privileges)
+1. Register a new account
 2. Log in with your credentials
 3. Create posts, upload images, and share your thoughts
 4. Search for users and add them as friends
