@@ -11,7 +11,6 @@ from pydantic import BaseModel, EmailStr, ConfigDict, Field
 class UserBase(BaseModel):
     """Base user schema"""
     username: str = Field(..., description="Unique username")
-    email: EmailStr = Field(..., description="User email address")
     full_name: str = Field(..., description="User's full name")
     bio: Optional[str] = Field(None, description="User biography")
     profile_picture: Optional[str] = Field(None, description="Profile picture URL")
@@ -19,6 +18,7 @@ class UserBase(BaseModel):
 
 class UserCreate(UserBase):
     """Schema for creating new users"""
+    email: EmailStr = Field(..., description="User email address")
     password: str = Field(..., min_length=8, max_length=128, description="Plaintext password (hashed before storage)")
 
 
@@ -32,7 +32,7 @@ class LoginResponse(BaseModel):
     """Schema for a successful login"""
     access_token: str
     token_type: str = "bearer"
-    user: "UserResponse"
+    user: "CurrentUserResponse"
 
 
 class UserUpdate(BaseModel):
@@ -51,6 +51,11 @@ class UserResponse(UserBase):
     created_at: datetime
 
     model_config = ConfigDict(from_attributes=True)
+
+
+class CurrentUserResponse(UserResponse):
+    """Logged-in user's own account (private data incl)."""
+    email: EmailStr = Field(..., description="User email address")
 
 
 class UserWithFriends(UserResponse):
