@@ -30,6 +30,14 @@ For production (AWS RDS MySQL), set the `DATABASE_URL` environment variable in y
 DATABASE_URL=mysql+pymysql://username:password@host:3306/database_name
 ```
 
+Set a `SECRET_KEY` in the same `.env` file. It signs login tokens (JWTs). If it's missing, the backend uses a random key, which logs everyone out each time it restarts.
+
+```bash
+python -c "import secrets; print(secrets.token_urlsafe(64))"
+```
+
+Admin accounts can't be created through sign-up. To make a user an admin, set `is_admin = 1` on their row in the `users` table.
+
 4. Install frontend dependencies
 
 ```bash
