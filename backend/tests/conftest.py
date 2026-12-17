@@ -9,6 +9,7 @@ import os
 
 # Must be set before the app is imported: config is read at import time.
 os.environ["DATABASE_URL"] = "sqlite://"
+os.environ["CORS_ORIGINS"] = "http://localhost:3000"
 os.environ["SECRET_KEY"] = "test-secret-key-that-is-at-least-32-characters-long"
 
 import pytest
